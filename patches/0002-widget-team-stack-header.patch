@@ -1,0 +1,104 @@
+diff --git a/frontend/apps/widget/src/components/ChatTitle.vue b/frontend/apps/widget/src/components/ChatTitle.vue
+index 30e2084..a16efb4 100644
+--- a/frontend/apps/widget/src/components/ChatTitle.vue
++++ b/frontend/apps/widget/src/components/ChatTitle.vue
+@@ -1,6 +1,12 @@
+ <template>
+   <div class="flex items-center justify-center gap-3">
+-    <Avatar class="size-10">
++    <!--
++      With no individual assignee the thread belongs to the team, so show the
++      company and both founders. A conversation that IS assigned keeps
++      upstream's single-avatar behaviour.
++    -->
++    <TeamStack v-if="!chatTitle.hasAssignee" />
++    <Avatar v-else class="size-10">
+       <AvatarImage :src="chatTitle.avatarUrl" />
+       <AvatarFallback>{{ chatTitle.avatarFallback }}</AvatarFallback>
+     </Avatar>
+@@ -44,6 +50,7 @@ import { useChatStore } from '@widget/store/chat.js'
+ import { useWidgetStore } from '@widget/store/widget.js'
+ import { computed } from 'vue'
+ import { Avatar, AvatarFallback, AvatarImage } from '@shared-ui/components/ui/avatar'
++import TeamStack from './TeamStack.vue'
+ import { getRelativeTime } from '@shared-ui/utils/datetime.js'
+ import { useBusinessHours } from '@widget/composables/useBusinessHours.js'
+ import { useI18n } from 'vue-i18n'
+diff --git a/frontend/apps/widget/src/components/HomeHeader.vue b/frontend/apps/widget/src/components/HomeHeader.vue
+index fae14dd..5823d40 100644
+--- a/frontend/apps/widget/src/components/HomeHeader.vue
++++ b/frontend/apps/widget/src/components/HomeHeader.vue
+@@ -1,13 +1,16 @@
+ <template>
+   <div class="relative" :style="headerStyle">
+     <div class="p-8">
+-      <!-- Logo -->
+-      <img
+-        v-if="config.logo_url"
+-        :src="config.logo_url"
+-        :alt="config.brand_name"
+-        class="max-h-8 max-w-full"
+-      />
++      <!-- Logo, and the team opposite it: faces before a word is typed. -->
++      <div class="flex items-center justify-between gap-3">
++        <img
++          v-if="config.logo_url"
++          :src="config.logo_url"
++          :alt="config.brand_name"
++          class="max-h-8 max-w-full"
++        />
++        <TeamStack size-class="size-9" class="ml-auto" />
++      </div>
+       <!-- Greeting and introduction -->
+       <div class="mt-24 font-bold text-4xl" :class="textColorClass">
+         <h2 class="break-all">{{ parsedGreeting }}</h2>
+@@ -33,6 +36,7 @@
+ import { computed } from 'vue'
+ import { useUserStore } from '@widget/store/user.js'
+ import { renderTemplate } from '@shared-ui/utils/string.js'
++import TeamStack from './TeamStack.vue'
+ 
+ const props = defineProps({
+   config: {
+diff --git a/frontend/apps/widget/src/components/TeamStack.vue b/frontend/apps/widget/src/components/TeamStack.vue
+new file mode 100644
+index 0000000..b3ab4b2
+--- /dev/null
++++ b/frontend/apps/widget/src/components/TeamStack.vue
+@@ -0,0 +1,36 @@
++<template>
++  <!--
++    HackZero: the company mark and both founders, as overlapping circles.
++    A visitor should be able to tell at a glance that there are people on the
++    other end of this widget, before they type anything.
++  -->
++  <div class="flex items-center shrink-0 -space-x-2">
++    <img
++      v-for="src in TEAM"
++      :key="src"
++      :src="src"
++      alt=""
++      :class="['rounded-full object-cover ring-2 ring-background bg-background', sizeClass]"
++    />
++  </div>
++</template>
++
++<script setup>
++// These are constants on purpose. The widget config has a single logo_url,
++// and it doubles as the launcher bubble's icon — so sourcing the stack from
++// config would change the bubble too. See hackzero/chat/patches/README.md.
++const TEAM = [
++  'https://hackzero.ai/img/chat-logo-disc.png',
++  'https://hackzero.ai/img/chat-cuau.png',
++  'https://hackzero.ai/img/chat-ryan.png'
++]
++
++defineProps({
++  // Tailwind class for each circle: size-8 in the conversation header,
++  // size-9 on the home screen where there is more room.
++  sizeClass: {
++    type: String,
++    default: 'size-8'
++  }
++})
++</script>

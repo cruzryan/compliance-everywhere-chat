@@ -1,0 +1,48 @@
+diff --git a/frontend/apps/widget/src/components/ChatMessages.vue b/frontend/apps/widget/src/components/ChatMessages.vue
+index c56b251..d1afeaa 100644
+--- a/frontend/apps/widget/src/components/ChatMessages.vue
++++ b/frontend/apps/widget/src/components/ChatMessages.vue
+@@ -97,11 +97,19 @@
+ 
+           <!-- Message metadata -->
+           <div class="text-[10px] text-muted-foreground mt-1 flex items-center gap-2">
+-            <!-- Agent name and time for agent messages -->
+-            <span v-if="message.author.type === 'agent'">
+-              {{ message.author.first_name }} {{ message.author.last_name }}
+-              •
+-              {{ getMessageTime(message.created_at) }}
++            <!-- Agent avatar, name and time for agent messages -->
++            <span v-if="message.author.type === 'agent'" class="flex items-center gap-1.5">
++              <Avatar class="size-5 shrink-0">
++                <AvatarImage :src="message.author.avatar_url" />
++                <AvatarFallback class="text-[9px]">{{
++                  authorInitial(message.author)
++                }}</AvatarFallback>
++              </Avatar>
++              <span>
++                {{ message.author.first_name }} {{ message.author.last_name }}
++                •
++                {{ getMessageTime(message.created_at) }}
++              </span>
+             </span>
+ 
+             <!-- Delivery status for user messages -->
+@@ -167,6 +175,7 @@ import MessageAttachment from './MessageAttachment.vue'
+ import CSATMessageBubble from './CSATMessageBubble.vue'
+ import { TypingIndicator } from '@shared-ui/components/TypingIndicator'
+ import { Spinner } from '@shared-ui/components/ui/spinner'
++import { Avatar, AvatarFallback, AvatarImage } from '@shared-ui/components/ui/avatar'
+ import { containsQuoteMarkers } from '@shared-ui/utils/quotedContent.js'
+ import { useStickyScroll } from '@shared-ui/composables'
+ 
+@@ -196,6 +205,10 @@ const config = computed(() => widgetStore.config)
+ const isTyping = computed(() => chatStore.isTyping)
+ const isLoadingConversation = computed(() => chatStore.isLoadingConversation)
+ 
++const authorInitial = (author) => {
++  return (author?.first_name || '?').charAt(0).toUpperCase()
++}
++
+ const getMessageTime = (timestamp) => {
+   return useRelativeTime(new Date(timestamp)).value
+ }
